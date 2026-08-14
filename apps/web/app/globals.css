@@ -1,0 +1,79 @@
+/* ============================================================
+   Mishwar — global theme tokens & base styles.
+   Light, comfortable palette (deliberately NOT the dark linksx theme).
+   Ported from the approved owner-dashboard + customer-app prototypes.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* surfaces */
+  --bg: #F5F6F8;
+  --surface: #FFFFFF;
+  --border: #ECEEF1;
+  --border-strong: #DCDFE5;
+  /* text */
+  --text: #131722;
+  --text-2: #586173;
+  --text-3: #9098A6;
+  /* brand */
+  --primary: #2457D6;
+  --primary-hover: #1C49B8;
+  --primary-tint: #ECF1FD;
+  /* semantic */
+  --green: #15803D;  --green-tint: #E8F5EC;
+  --amber: #B45309;  --amber-tint: #FBF0E1;
+  --red: #DC2626;    --red-tint: #FBEAEA;  --red-border: #F3C7C7;
+  /* elevation */
+  --shadow-sm: 0 1px 2px rgba(16,24,40,0.06);
+  --shadow-card: 0 1px 3px rgba(16,24,40,0.06);
+  --shadow-lg: -16px 0 48px rgba(16,24,40,0.16);
+  /* type — Inter for Latin, IBM Plex Sans Arabic for Arabic glyphs */
+  --font: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* form focus ring */
+.inp:focus, input:focus, select:focus, textarea:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--primary-tint);
+}
+input::placeholder, textarea::placeholder { color: var(--text-3); }
+
+/* button hover states (class names applied by the UI kit) */
+.btn-primary:hover, .cbtn-primary:hover { background: var(--primary-hover) !important; border-color: var(--primary-hover) !important; }
+.btn-secondary:hover, .cbtn-secondary:hover { background: var(--bg) !important; }
+.btn-ghost:hover { background: var(--bg) !important; }
+.btn-danger:hover { background: var(--red-tint) !important; }
+
+/* table rows with hover-revealed actions (owner / admin tables) */
+.row:hover { background: #FAFBFC; }
+.row-actions { opacity: 0; transition: opacity .15s ease; }
+.row:hover .row-actions { opacity: 1; }
+
+/* compact icon button */
+.ic-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all .14s ease; }
+.ic-btn:hover { background: var(--bg); border-color: var(--border-strong); }
+
+/* thin neutral scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #D7DBE2; border-radius: 8px; border: 3px solid var(--bg); }
+
+/* animations used by drawers, bottom sheets and toasts */
+@keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes panelIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+select option { font-family: var(--font); }

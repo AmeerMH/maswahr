@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "مشوار للمعارض",
+    "slug": "mishwar-owner",
+    "scheme": "mishwar-owner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "backgroundColor": "#131722",
+    "primaryColor": "#131722",
+    "splash": {
+      "backgroundColor": "#131722",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.mishwar.owner"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#131722"
+      },
+      "package": "com.mishwar.owner"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "platforms": ["ios", "android"]
+  }
+}

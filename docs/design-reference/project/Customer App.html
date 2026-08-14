@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مشوار · تطبيق الزبون</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --font:'Inter','IBM Plex Sans Arabic',system-ui,sans-serif;
+    --bg:#F5F6F8; --surface:#FFFFFF; --border:#ECEEF1; --border-strong:#DCDFE5;
+    --text:#131722; --text-2:#586173; --text-3:#9098A6;
+    --primary:#2457D6; --primary-hover:#1C49B8; --primary-tint:#ECF1FD;
+    --green:#15803D; --green-tint:#E8F5EC;
+    --amber:#B45309; --amber-tint:#FBF0E1;
+    --red:#DC2626; --red-tint:#FBEAEA;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{font-family:var(--font);background:radial-gradient(130% 100% at 50% 0%,#E9ECF2 0%,#DfE3EA 60%);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:22px;-webkit-font-smoothing:antialiased;}
+  #root{display:flex;align-items:center;justify-content:center;}
+  input,select,textarea{font-family:var(--font);}
+  input:focus,select:focus{border-color:var(--primary)!important;box-shadow:0 0 0 3px var(--primary-tint);}
+  input::placeholder{color:var(--text-3);}
+  .cbtn-primary:hover{background:var(--primary-hover)!important;border-color:var(--primary-hover)!important;}
+  .cbtn-secondary:hover{background:var(--bg)!important;}
+  ::-webkit-scrollbar{width:0;height:0;}
+  @keyframes sheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  select option{font-family:var(--font);}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="android-frame.jsx"></script>
+<script src="image-slot.js"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="customer/data.jsx"></script>
+<script type="text/babel" src="customer/ui.jsx"></script>
+<script type="text/babel" src="customer/parts.jsx"></script>
+<script type="text/babel" src="customer/screens1.jsx"></script>
+<script type="text/babel" src="customer/screens2.jsx"></script>
+<script type="text/babel" src="customer/screens3.jsx"></script>
+<script type="text/babel" src="customer/app.jsx"></script>
+</body>
+</html>

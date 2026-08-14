@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Builds
+.next/
+out/
+dist/
+.turbo/
+*.tsbuildinfo
+
+# Env & secrets
+.env
+.env*.local
+
+# Local dev database (SQLite). Production uses Postgres via DATABASE_URL.
+apps/web/prisma/*.db
+apps/web/prisma/*.db-journal
+
+# Expo / React Native
+.expo/
+*.orig.*
+
+# Logs & OS
+*.log
+.DS_Store

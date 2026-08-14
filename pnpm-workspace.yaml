@@ -1,0 +1,9 @@
+# Which folders pnpm treats as individual packages in this monorepo.
+packages:
+  - "apps/web"    # the full-stack Next.js app
+  - "packages/*"  # shared code, e.g. @maswahr/core
+  # NOTE: the Expo mobile shells (apps/mobile-customer, apps/mobile-owner) are
+  # intentionally NOT workspace members. React Native 0.74 pins react 18.2, which
+  # clashes with the web app's react 18.3 under a hoisted node_modules (causes a
+  # duplicate-React build failure). They are standalone — install each on its own:
+  #   cd apps/mobile-customer && npm install && npx expo start

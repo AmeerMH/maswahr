@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مشوار · الصورة الكاملة للنظام</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F6F8; --surface:#FFFFFF; --border:#E9EBEF; --border-strong:#DCDFE5;
+    --text:#131722; --text-2:#586173; --text-3:#9098A6;
+    --primary:#2457D6; --primary-tint:#ECF1FD;
+    --green:#15803D; --green-tint:#E8F5EC;
+    --amber:#B45309; --amber-tint:#FBF0E1;
+    --violet:#6D28D9; --violet-tint:#F1ECFC;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:26px 26px;}
+  .wrap{max-width:1260px;margin:0 auto;padding:38px 32px 48px;}
+  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .logo{width:42px;height:42px;border-radius:11px;background:var(--primary);display:flex;align-items:center;justify-content:center;}
+  h1{font-size:24px;font-weight:700;margin:0;letter-spacing:-0.01em;}
+  .sub{font-size:14px;color:var(--text-2);margin-top:3px;}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;}
+  .chip .d{width:7px;height:7px;border-radius:99px;}
+  .c-done{background:var(--green-tint);color:var(--green);} .c-done .d{background:#15803D;}
+  .c-prog{background:var(--primary-tint);color:var(--primary);} .c-prog .d{background:#2457D6;}
+  .c-plan{background:#EEF0F3;color:var(--text-2);} .c-plan .d{background:#9098A6;}
+
+  .grid{display:grid;grid-template-columns:1fr 78px 1.05fr 78px 1fr;align-items:stretch;gap:0;}
+  .lane{display:flex;flex-direction:column;gap:18px;}
+  .lane-title{font-size:12px;font-weight:700;color:var(--text-3);letter-spacing:0.04em;text-align:center;margin-bottom:2px;}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 1px 3px rgba(16,24,40,.05);display:flex;flex-direction:column;gap:12px;}
+  .card.core{border-color:#C9D8F8;background:linear-gradient(180deg,#FBFCFF,#FFFFFF);box-shadow:0 8px 30px rgba(36,87,214,.10);}
+  .crow{display:flex;align-items:center;gap:11px;}
+  .ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .ico svg{width:21px;height:21px;}
+  .ctitle{font-size:15.5px;font-weight:700;line-height:1.25;}
+  .cmeta{font-size:11.5px;color:var(--text-3);margin-top:2px;}
+  .feats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+  .feats li{display:flex;align-items:flex-start;gap:8px;font-size:12.8px;color:var(--text-2);line-height:1.4;}
+  .feats li svg{width:14px;height:14px;flex-shrink:0;margin-top:2px;color:var(--text-3);}
+  .cfoot{display:flex;align-items:center;justify-content:space-between;margin-top:2px;padding-top:12px;border-top:1px solid var(--border);}
+  .ptag{font-size:11px;font-weight:600;color:var(--text-3);display:inline-flex;align-items:center;gap:5px;}
+
+  .conn{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;}
+  .conn .line{height:2px;width:100%;background:linear-gradient(90deg,var(--border-strong),#C9D8F8);position:relative;}
+  .conn .badge{position:relative;background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;color:var(--primary);white-space:nowrap;box-shadow:0 1px 2px rgba(16,24,40,.06);}
+  .conn .num{display:inline-flex;width:16px;height:16px;border-radius:99px;background:var(--primary);color:#fff;font-size:10px;align-items:center;justify-content:center;margin-inline-start:5px;}
+  .conn .ar{position:absolute;top:50%;transform:translateY(-50%);color:#9fb4e6;}
+
+  .core-svc{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .svc{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#F7F9FE;border:1px solid #EAEFFB;font-size:12px;font-weight:500;color:var(--text);}
+  .svc svg{width:15px;height:15px;color:var(--primary);flex-shrink:0;}
+  .svc .mini{margin-inline-start:auto;width:7px;height:7px;border-radius:99px;}
+
+  .foot{margin-top:34px;display:grid;grid-template-columns:2fr 1fr;gap:18px;}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 22px;}
+  .panel h3{font-size:15px;margin:0 0 14px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .steps{display:flex;flex-direction:column;gap:11px;}
+  .step{display:flex;align-items:center;gap:12px;}
+  .step .n{width:26px;height:26px;border-radius:8px;background:var(--primary-tint);color:var(--primary);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .step.dim .n{background:#EEF0F3;color:var(--text-3);}
+  .step .t{font-size:13.5px;color:var(--text);}
+  .step .t b{font-weight:700;}
+  .step .s{font-size:11.5px;color:var(--text-3);}
+  .next{background:linear-gradient(180deg,#F6F9FF,#FFF);border-color:#C9D8F8;}
+  .next .big{font-size:17px;font-weight:700;margin:6px 0 6px;}
+  .next p{font-size:13px;color:var(--text-2);line-height:1.6;margin:0;}
+  @media(max-width:1000px){ .grid{grid-template-columns:1fr;} .conn{display:none;} .lane{margin-bottom:8px;} .foot{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="brand">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.6 5H8.4a2 2 0 0 0-1.9 1.3L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>
+      </div>
+      <div>
+        <h1>مشوار — الصورة الكاملة للنظام</h1>
+        <div class="sub">منصّة تأجير سيارات · الأردن وفلسطين · أربع واجهات حول نواة واحدة</div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="chip c-done"><span class="d"></span>مبني</span>
+      <span class="chip c-prog"><span class="d"></span>قيد الإنشاء</span>
+      <span class="chip c-plan"><span class="d"></span>مخطّط</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- LANE: customer -->
+    <div class="lane">
+      <div class="lane-title">جهة الزبون</div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="ico" style="background:var(--green-tint)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+          </div>
+          <div><div class="ctitle">تطبيق الزبون</div><div class="cmeta">iOS · Android</div></div>
+        </div>
+        <ul class="feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>يتصفّح كل المعارض ويبحث ويفلتر</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>يختار سيارة ومدة ويرسل طلب حجز</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>يتابع حجوزاته ويتواصل واتساب</li>
+        </ul>
+        <div class="cfoot">
+          <span class="chip c-prog"><span class="d"></span>نسخة أوّلية</span>
+          <span class="ptag">موبايل</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="ico" style="background:var(--amber-tint)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></svg>
+          </div>
+          <div><div class="ctitle">صفحة المعرض العامة</div><div class="cmeta">لينك يُنشر على إنستغرام / فيسبوك</div></div>
+        </div>
+        <ul class="feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>للزبون الي ما بدّه تطبيق — يحجز مباشرة</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>أسطول المعرض + تواصل واتساب/اتصال</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>رابط خاص لكل معرض</li>
+        </ul>
+        <div class="cfoot">
+          <span class="chip c-plan"><span class="d"></span>مخطّط</span>
+          <span class="ptag">ويب</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- connector right (customer -> core) -->
+    <div class="conn">
+      <div class="line"></div>
+      <div class="badge">طلب حجز<span class="num">1</span></div>
+    </div>
+
+    <!-- LANE: core -->
+    <div class="lane">
+      <div class="lane-title">نواة مشوار</div>
+      <div class="card core" style="flex:1">
+        <div class="crow">
+          <div class="ico" style="background:var(--primary-tint)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          </div>
+          <div><div class="ctitle">منصّة واحدة مشتركة</div><div class="cmeta">حساب · بيانات · حسابات · إشعارات</div></div>
+        </div>
+        <div class="core-svc">
+          <div class="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>حساب موحّد<span class="mini" style="background:#9098A6"></span></div>
+          <div class="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="8" x="3" y="10" rx="2"/><path d="m21 8-2 2L17.5 6.3A2 2 0 0 0 15.6 5H8.4a2 2 0 0 0-1.9 1.3L5 10 3 8"/></svg>قاعدة الأسطول<span class="mini" style="background:#2457D6"></span></div>
+          <div class="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>محرّك التسعير<span class="mini" style="background:#15803D"></span></div>
+          <div class="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg>الطلبات والحجوزات<span class="mini" style="background:#9098A6"></span></div>
+          <div class="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>التقويم والتوفّر<span class="mini" style="background:#9098A6"></span></div>
+          <div class="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>إشعارات واتساب<span class="mini" style="background:#9098A6"></span></div>
+        </div>
+        <div class="cfoot">
+          <span class="chip c-prog"><span class="d"></span>قيد البناء تدريجيًا</span>
+          <span class="ptag">محرّك التسعير ✓ مبني</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- connector left (core <-> owner) -->
+    <div class="conn">
+      <div class="line"></div>
+      <div class="badge">موافقة وإدارة<span class="num">2</span></div>
+    </div>
+
+    <!-- LANE: owner -->
+    <div class="lane">
+      <div class="lane-title">جهة صاحب المعرض</div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="ico" style="background:var(--primary-tint)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+          </div>
+          <div><div class="ctitle">موقع إدارة المعرض</div><div class="cmeta">لوحة التحكم الكاملة · ويب</div></div>
+        </div>
+        <ul class="feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>إدارة السيارات والتسعير المرن</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>الموافقة على الطلبات والحجوزات</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>العملاء · التكاليف · التقارير</li>
+        </ul>
+        <div class="cfoot">
+          <span class="chip c-prog"><span class="d"></span>قيد الإنشاء</span>
+          <span class="ptag">ويب · إدارة</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="ico" style="background:var(--violet-tint)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+          </div>
+          <div><div class="ctitle">تطبيق المعرض</div><div class="cmeta">متابعة سريعة · موبايل</div></div>
+        </div>
+        <ul class="feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>إشعار فوري بكل طلب جديد</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>قبول / رفض من الجوّال</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>نظرة سريعة على الأسطول والإيراد</li>
+        </ul>
+        <div class="cfoot">
+          <span class="chip c-plan"><span class="d"></span>مخطّط</span>
+          <span class="ptag">موبايل</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- footer -->
+  <div class="foot">
+    <div class="panel">
+      <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg>أين نحن الآن</h3>
+      <div class="steps">
+        <div class="step"><span class="n">✓</span><div><div class="t"><b>إدارة السيارات</b> — جدول الأسطول، إضافة/تعديل/حذف، حالات</div></div></div>
+        <div class="step"><span class="n">✓</span><div><div class="t"><b>محرّك التسعير المرن</b> — ساعة/باقات/يوم/أسبوع/شهر + حساب تلقائي</div></div></div>
+        <div class="step"><span class="n">✓</span><div><div class="t"><b>نسخة أوّلية لتطبيق الزبون</b> — تصفّح وحجز (جاهزة للربط لاحقًا)</div></div></div>
+      </div>
+    </div>
+
+    <div class="panel next">
+      <span class="chip c-prog"><span class="d"></span>الخطوة القادمة المقترحة</span>
+      <div class="big">الطلبات والموافقة</div>
+      <p>الطلب يوصل من الزبون → النظام يحسب السعر بالمحرّك → المعرض يقبل أو يرفض → يتحوّل لحجز في التقويم. هي الحلقة الي بتربط كل الواجهات ببعض.</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

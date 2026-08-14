@@ -1,0 +1,172 @@
+// ============================================================
+//  Mishwar database schema.
+//  Dev uses SQLite (zero-setup). For production switch `provider` to
+//  "postgresql" and point DATABASE_URL at Postgres — no model changes needed
+//  (we avoid enums and native JSON so the schema stays portable; JSON-ish
+//  fields are stored as strings and parsed with the @maswahr/core types).
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// A person who can sign in. `role` separates customers, agency owners and admins.
+model User {
+  id           String    @id @default(cuid())
+  role         String    @default("customer") // customer | owner | admin
+  name         String
+  phone        String?   @unique               // customers sign in by phone + OTP
+  email        String?   @unique               // owners / admins sign in by email + password
+  passwordHash String?
+  verified     Boolean   @default(false)
+  agencyId     String?                          // set for agency owners
+  agency       Agency?   @relation(fields: [agencyId], references: [id])
+  bookings     Booking[]
+  createdAt    DateTime  @default(now())
+}
+
+/// A car-rental company (the tenant). Public fields drive the customer app &
+/// agency page; operational fields drive the owner dashboard & admin console.
+model Agency {
+  id        String    @id
+  handle    String    @unique
+  nameAr    String
+  nameEn    String
+  city      String
+  country   String                       // jordan | palestine
+  currency  String                       // JOD | ILS
+  rating    Float     @default(0)
+  reviews   Int       @default(0)
+  years     Int       @default(0)
+  verified  Boolean   @default(false)
+  tint      String
+  response  Int       @default(0)
+  aboutAr   String
+  aboutEn   String
+  status    String    @default("active") // active | suspended
+  owner     String
+  phone     String
+  since     String
+  gmv       Int       @default(0)
+  trips     Int       @default(0)
+  cars       Car[]
+  bookings   Booking[]
+  reviewList Review[] // the `reviews` field above is the count; this is the relation
+  disputes   Dispute[]
+  users      User[]
+  createdAt  DateTime  @default(now())
+}
+
+/// One vehicle in an agency's fleet. Flexible pricing and mileage policy are
+/// stored as JSON strings and parsed into the @maswahr/core `Rates` / `Mileage`.
+model Car {
+  id        String    @id
+  agencyId  String
+  agency    Agency    @relation(fields: [agencyId], references: [id])
+  nameAr    String
+  nameEn    String
+  year      Int
+  category  String
+  seats     Int
+  gear      String
+  fuel      String
+  available Boolean   @default(true)
+  rating    Float     @default(0)
+  trips     Int       @default(0)
+  features  String                        // comma-separated feature ids
+  rates     String                        // JSON-encoded Rates
+  deposit   Int       @default(0)
+  mileage   String                        // JSON-encoded Mileage
+  bookings  Booking[]
+  reviews   Review[]
+  createdAt DateTime  @default(now())
+}
+
+/// A rental request that becomes a confirmed booking once the agency accepts.
+model Booking {
+  id            String    @id              // e.g. "B-1183"
+  carId         String
+  car           Car       @relation(fields: [carId], references: [id])
+  agencyId      String
+  agency        Agency    @relation(fields: [agencyId], references: [id])
+  customerId    String?
+  customer      User?     @relation(fields: [customerId], references: [id])
+  customerName  String
+  customerPhone String
+  status        String    @default("pending") // pending | confirmed | active | completed | cancelled
+  pickupAt      DateTime
+  returnAt      DateTime
+  pickupMode    String    @default("branch")   // branch | delivery
+  extras        String    @default("[]")        // JSON: [{ id, qty }]
+  rental        Int       @default(0)
+  extrasTotal   Int       @default(0)
+  deliveryFee   Int       @default(0)
+  serviceFee    Int       @default(0)           // our commission
+  total         Int       @default(0)
+  deposit       Int       @default(0)           // paid online
+  currency      String    @default("JOD")
+  note          String?
+  messages      Message[]
+  dispute       Dispute?
+  createdAt     DateTime  @default(now())
+}
+
+/// A chat message between a customer and an agency on a booking.
+model Message {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  sender    String                          // customer | agency
+  text      String
+  createdAt DateTime @default(now())
+}
+
+/// A customer review of a car / agency, with an optional agency reply.
+model Review {
+  id           String   @id @default(cuid())
+  carId        String
+  car          Car      @relation(fields: [carId], references: [id])
+  agencyId     String
+  agency       Agency   @relation(fields: [agencyId], references: [id])
+  customerName String
+  rating       Int
+  text         String
+  reply        String?
+  createdAt    DateTime @default(now())
+}
+
+/// A dispute escalated to the platform admin to resolve.
+model Dispute {
+  id           String   @id               // e.g. "D-3042"
+  bookingId    String?  @unique
+  booking      Booking? @relation(fields: [bookingId], references: [id])
+  agencyId     String
+  agency       Agency   @relation(fields: [agencyId], references: [id])
+  customerName String
+  reason       String
+  status       String   @default("open")  // open | review | resolved
+  priority     String   @default("medium")
+  amount       Int      @default(0)
+  summary      String
+  resolution   String?
+  createdAt    DateTime @default(now())
+}
+
+/// A new agency awaiting admin approval (the verification queue).
+model VerificationRequest {
+  id         String   @id                 // e.g. "V-118"
+  agencyName String
+  city       String
+  owner      String
+  phone      String
+  cars       Int      @default(0)
+  note       String?
+  docs       String   @default("[]")      // JSON: [{ k, ok }]
+  status     String   @default("pending") // pending | approved | rejected
+  createdAt  DateTime @default(now())
+}

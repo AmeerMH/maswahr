@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "مشوار",
+    "slug": "mishwar-customer",
+    "scheme": "mishwar",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "backgroundColor": "#ffffff",
+    "primaryColor": "#2457D6",
+    "splash": {
+      "backgroundColor": "#2457D6",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.mishwar.customer"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#2457D6"
+      },
+      "package": "com.mishwar.customer"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "platforms": ["ios", "android"]
+  }
+}

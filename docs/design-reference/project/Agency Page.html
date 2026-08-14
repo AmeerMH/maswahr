@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>معرض النخبة · مشوار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F6F8; --surface: #FFFFFF; --border: #E9EBEF; --border-strong: #DCDFE5;
+    --text: #131722; --text-2: #586173; --text-3: #9098A6;
+    --primary: #2457D6; --primary-hover: #1C49B8; --primary-tint: #ECF1FD;
+    --green: #15803D; --green-tint: #E8F5EC; --amber: #B45309;
+    --shadow-sm: 0 1px 2px rgba(16,24,40,0.06);
+    --shadow-card: 0 4px 16px rgba(16,24,40,0.06);
+    --shadow-lg: 0 20px 50px rgba(16,24,40,0.18);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; }
+  img { display: block; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #D7DBE2; border-radius: 8px; border: 3px solid var(--bg); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(20px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+  .car-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .car-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-card); border-color: var(--border-strong); }
+  .cta:hover { filter: brightness(1.05); }
+  .chip:hover { border-color: var(--primary) !important; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ---------- icons ---------- */
+const ICONS = {
+  'badge-check': <><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></>,
+  'map-pin': <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>,
+  'car': <><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></>,
+  'car-front': <><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.6 5H8.4a2 2 0 0 0-1.9 1.3L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></>,
+  'users': <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>,
+  'gear': <><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></>,
+  'fuel': <><line x1="3" x2="15" y1="22" y2="22"/><line x1="4" x2="14" y1="9" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></>,
+  'zap': <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>,
+  'gauge': <><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></>,
+  'calendar': <><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></>,
+  'phone': <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>,
+  'clock': <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
+  'share': <><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></>,
+  'x': <><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>,
+  'check': <path d="M20 6 9 17l-5-5"/>,
+  'check-circle': <><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></>,
+  'shield-check': <><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></>,
+  'snowflake': <><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></>,
+  'navigation': <polygon points="3 11 22 2 13 21 11 13 3 11"/>,
+  'arrow-left': <><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></>,
+  'instagram': <><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></>,
+  'sparkles': <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .962 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.962 0z"/>,
+};
+function Icon({ name, size = 20, color = 'currentColor', sw = 1.7, fill, style }) {
+  if (name === 'star') return <svg width={size} height={size} viewBox="0 0 24 24" fill={color} style={{ flexShrink: 0, ...style }}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
+  if (name === 'whatsapp') return <svg width={size} height={size} viewBox="0 0 24 24" fill={color} style={{ flexShrink: 0, ...style }}><path d="M17.6 6.32A8.07 8.07 0 0 0 12 4a8 8 0 0 0-6.9 12l-1.1 4 4.12-1.08A8 8 0 1 0 17.6 6.32zM12 18.5a6.45 6.45 0 0 1-3.3-.9l-.24-.14-2.45.64.66-2.39-.16-.25A6.5 6.5 0 1 1 12 18.5zm3.6-4.87c-.2-.1-1.17-.58-1.35-.64s-.31-.1-.44.1-.5.63-.62.76-.23.15-.43.05a5.3 5.3 0 0 1-1.56-.96 5.85 5.85 0 0 1-1.08-1.35c-.11-.2 0-.3.09-.4l.3-.35a1.36 1.36 0 0 0 .2-.33.37.37 0 0 0 0-.35c0-.1-.44-1.06-.6-1.45s-.32-.33-.44-.33h-.38a.72.72 0 0 0-.52.24 2.2 2.2 0 0 0-.68 1.63 3.83 3.83 0 0 0 .8 2.03 8.74 8.74 0 0 0 3.35 2.96c.47.2.83.32 1.11.41.47.15.9.13 1.23.08.38-.06 1.17-.48 1.33-.94s.17-.86.12-.94-.18-.13-.38-.23z"/></svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, ...style }}>{ICONS[name] || null}</svg>;
+}
+
+/* ---------- data ---------- */
+const AGENCY = {
+  name: 'معرض النخبة', handle: 'elite.rentals', city: 'عمّان · الأردن', cur: 'د.أ',
+  rating: 4.9, reviews: 212, years: 8, cars: 6, response: '8 دقائق', verified: true,
+  phone: '0795551200', whatsapp: '962795551200',
+  bio: 'أسطول حديث من السيارات الاقتصادية والفاخرة مع تسليم داخل عمّان والمطار. نهتم بأدق التفاصيل من لحظة الحجز حتى التسليم.',
+  hours: [['الأحد - الخميس', '8:00 ص - 9:00 م'], ['الجمعة', 'مغلق'], ['السبت', '10:00 ص - 8:00 م']],
+  address: 'شارع الشريف عبدالحميد شرف، الشميساني، عمّان',
+};
+const CAT_TINT = { economy: '#0E9F9F', family: '#2457D6', suv: '#15803D', luxury: '#7C3AED', van: '#D97706', ev: '#0891B2' };
+const CATS = [
+  { id: 'all', l: 'الكل' }, { id: 'economy', l: 'اقتصادية' }, { id: 'family', l: 'عائلية' },
+  { id: 'suv', l: 'دفع رباعي' }, { id: 'luxury', l: 'فاخرة' }, { id: 'van', l: '7 ركاب' }, { id: 'ev', l: 'كهربائية' },
+];
+const CATL = { economy: 'اقتصادية', family: 'عائلية', suv: 'دفع رباعي', luxury: 'فاخرة', van: '7 ركاب', ev: 'كهربائية' };
+const PHOTOS = {
+  economy: ['1494976388531-d1058494cdd8', '1560958089-b8a1929cea89'], family: ['1570125909232-eb263c188f7e', '1494976388531-d1058494cdd8'],
+  suv: ['1519641471654-76ce0107ad1b', '1606664515524-ed2f786a0bd6'], luxury: ['1503376780353-7e6692767b70', '1605559424843-9e4c228bf1c2'],
+  van: ['1519641471654-76ce0107ad1b', '1570125909232-eb263c188f7e'], ev: ['1617704548623-340376564e68', '1560958089-b8a1929cea89'],
+};
+function carPhoto(c) { const p = PHOTOS[c.cat] || PHOTOS.family; const n = parseInt(String(c.id).replace(/\D/g, '') || '1', 10); return `https://images.unsplash.com/photo-${p[n % p.length]}?w=720&q=62&auto=format&fit=crop`; }
+const FEAT_L = { ac: 'مكيّف', bluetooth: 'بلوتوث', camera: 'كاميرا خلفية', cruise: 'مثبّت سرعة', usb: 'منافذ USB', sunroof: 'فتحة سقف', applecarplay: 'Apple CarPlay', keyless: 'تشغيل ذكي' };
+const CARS = [
+  { id: 'c1', name: 'هيونداي أكسنت', en: 'Hyundai Accent', year: 2023, cat: 'economy', seats: 5, gear: 'أوتوماتيك', fuel: 'بنزين', day: 22, week: 130, rating: 4.8, trips: 64, avail: true, mile: '250 كم/يوم', deposit: 50, feats: ['ac', 'bluetooth', 'usb', 'camera'] },
+  { id: 'c2', name: 'كيا بيكانتو', en: 'Kia Picanto', year: 2022, cat: 'economy', seats: 4, gear: 'أوتوماتيك', fuel: 'بنزين', day: 18, week: 105, rating: 4.6, trips: 51, avail: true, mile: 'غير محدودة', deposit: 40, feats: ['ac', 'bluetooth', 'usb'] },
+  { id: 'c3', name: 'تويوتا كورولا', en: 'Toyota Corolla', year: 2024, cat: 'family', seats: 5, gear: 'أوتوماتيك', fuel: 'هايبرد', day: 30, week: 180, rating: 4.9, trips: 88, avail: true, mile: '300 كم/يوم', deposit: 75, feats: ['ac', 'bluetooth', 'camera', 'cruise', 'applecarplay'] },
+  { id: 'c5', name: 'هيونداي ستاريا', en: 'Hyundai Staria', year: 2023, cat: 'van', seats: 8, gear: 'أوتوماتيك', fuel: 'ديزل', day: 60, week: 360, rating: 4.7, trips: 40, avail: true, mile: '300 كم/يوم', deposit: 150, feats: ['ac', 'bluetooth', 'camera', 'usb'] },
+  { id: 'cs', name: 'كيا سبورتاج', en: 'Kia Sportage', year: 2023, cat: 'suv', seats: 5, gear: 'أوتوماتيك', fuel: 'بنزين', day: 45, week: 270, rating: 4.7, trips: 38, avail: true, mile: '300 كم/يوم', deposit: 150, feats: ['ac', 'bluetooth', 'camera', 'cruise'] },
+  { id: 'c4', name: 'مرسيدس E200', en: 'Mercedes E200', year: 2023, cat: 'luxury', seats: 5, gear: 'أوتوماتيك', fuel: 'بنزين', day: 95, week: 580, rating: 5.0, trips: 32, avail: false, mile: '250 كم/يوم', deposit: 300, feats: ['ac', 'bluetooth', 'camera', 'cruise', 'sunroof', 'keyless', 'applecarplay'] },
+];
+const REVIEWS = [
+  { name: 'محمد العلي', av: 'م', tint: '#2457D6', rating: 5, car: 'هيونداي أكسنت', when: 'قبل يومين', text: 'سيارة نظيفة جدًا والتسليم كان سريع وسلس. التعامل راقٍ من بداية الحجز للتسليم.' },
+  { name: 'نور القاسم', av: 'ن', tint: '#7C3AED', rating: 5, car: 'تويوتا كورولا', when: 'قبل 3 أيام', text: 'الكورولا هايبرد وفّرت عليّ كثير بنزين بالرحلة. السيارة كانت ممتازة ونظيفة.' },
+  { name: 'سلمى حدّاد', av: 'س', tint: '#0E9F9F', rating: 5, car: 'هيونداي أكسنت', when: 'قبل أسبوع', text: 'خدمة ممتازة وردّ سريع على الواتساب. السيارة بحالة الوكالة.' },
+];
+
+/* ---------- small bits ---------- */
+function Stars({ value, size = 14 }) {
+  return <span style={{ display: 'inline-flex', gap: 1.5 }}>{[1, 2, 3, 4, 5].map(i => <Icon key={i} name="star" size={size} color={i <= Math.round(value) ? '#F59E0B' : '#DDE1E8'} />)}</span>;
+}
+function waLink(text) { return `https://wa.me/${AGENCY.whatsapp}?text=${encodeURIComponent(text)}`; }
+
+/* ---------- sticky header ---------- */
+function StickyHeader({ show }) {
+  return (
+    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(255,255,255,0.86)', backdropFilter: 'blur(16px)', borderBottom: '1px solid var(--border)', transform: show ? 'none' : 'translateY(-100%)', transition: 'transform .25s ease' }}>
+      <div style={{ maxWidth: 1080, margin: '0 auto', padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ width: 34, height: 34, borderRadius: 9, background: 'linear-gradient(135deg,#2457D6,#1C49B8)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 16 }}>ن</div>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ fontSize: 15, fontWeight: 700 }}>{AGENCY.name}</span>
+          <Icon name="badge-check" size={15} color="var(--primary)" />
+        </div>
+        <a href={waLink('مرحبًا، أرغب بالاستفسار عن سيارة من معرض النخبة')} target="_blank" rel="noopener" className="cta" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, textDecoration: 'none', background: '#25D366', color: '#06351A', fontWeight: 700, fontSize: 13.5, padding: '8px 15px', borderRadius: 10 }}>
+          <Icon name="whatsapp" size={16} color="#06351A" />تواصل
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- hero ---------- */
+function Hero() {
+  const stats = [
+    { v: AGENCY.rating.toFixed(1), l: `${AGENCY.reviews} تقييم`, star: true },
+    { v: AGENCY.cars, l: 'سيارة' },
+    { v: AGENCY.years, l: 'سنوات خبرة' },
+    { v: AGENCY.response, l: 'سرعة الرد', small: true },
+  ];
+  return (
+    <div>
+      <div style={{ height: 200, background: 'linear-gradient(135deg,#2457D6,#1C49B8 60%,#16357F)', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,0.13) 1px,transparent 1px)', backgroundSize: '22px 22px', maskImage: 'radial-gradient(circle at 70% 30%,#000,transparent 75%)' }} />
+      </div>
+      <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 20px' }}>
+        <div style={{ marginTop: -56, position: 'relative' }}>
+          <div style={{ width: 104, height: 104, borderRadius: 26, background: '#fff', border: '4px solid #fff', boxShadow: 'var(--shadow-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg,#2457D6,#1C49B8)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 44 }}>ن</div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 14 }}>
+            <h1 style={{ fontSize: 27, fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}>{AGENCY.name}</h1>
+            <Icon name="badge-check" size={22} color="var(--primary)" />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 9, color: 'var(--text-2)', fontSize: 13.5, flexWrap: 'wrap' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="map-pin" size={15} color="var(--text-3)" />{AGENCY.city}</span>
+            <span style={{ color: 'var(--border-strong)' }}>·</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'ui-monospace,monospace', color: 'var(--text-3)' }}>mishwar.app/{AGENCY.handle}</span>
+          </div>
+          <p style={{ fontSize: 15, color: 'var(--text-2)', lineHeight: 1.7, margin: '16px 0 0', maxWidth: 620, textWrap: 'pretty' }}>{AGENCY.bio}</p>
+
+          {/* stats */}
+          <div style={{ display: 'flex', gap: 10, marginTop: 20, flexWrap: 'wrap' }}>
+            {stats.map((s, i) => (
+              <div key={i} style={{ flex: '1 1 0', minWidth: 110, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 14, padding: '14px 16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  {s.star && <Icon name="star" size={17} color="#F59E0B" />}
+                  <span style={{ fontSize: s.small ? 17 : 22, fontWeight: 800, letterSpacing: '-0.01em' }}>{s.v}</span>
+                </div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-3)', marginTop: 3 }}>{s.l}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* CTAs */}
+          <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
+            <a href="#fleet" className="cta" style={{ flex: '2 1 200px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, textDecoration: 'none', background: 'var(--primary)', color: '#fff', fontWeight: 700, fontSize: 15, padding: '13px', borderRadius: 13 }}>
+              <Icon name="car" size={19} color="#fff" />تصفّح السيارات
+            </a>
+            <a href={waLink('مرحبًا، أرغب بالاستفسار عن سيارة من معرض النخبة')} target="_blank" rel="noopener" className="cta" style={{ flex: '1 1 140px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, textDecoration: 'none', background: '#25D366', color: '#06351A', fontWeight: 700, fontSize: 15, padding: '13px', borderRadius: 13 }}>
+              <Icon name="whatsapp" size={19} color="#06351A" />واتساب
+            </a>
+            <a href={`tel:${AGENCY.phone}`} className="cta" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, textDecoration: 'none', background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border-strong)', fontWeight: 700, fontSize: 15, padding: '13px 18px', borderRadius: 13 }}>
+              <Icon name="phone" size={18} color="var(--text-2)" />اتصال
+            </a>
+            <ShareBtn />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ShareBtn() {
+  const [done, setDone] = useState(false);
+  function share() {
+    const url = 'https://mishwar.app/' + AGENCY.handle;
+    if (navigator.share) { navigator.share({ title: AGENCY.name, url }).catch(() => {}); }
+    else { try { navigator.clipboard.writeText(url); } catch (e) {} setDone(true); setTimeout(() => setDone(false), 1600); }
+  }
+  return (
+    <button onClick={share} className="cta" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border-strong)', fontWeight: 700, fontSize: 15, padding: '13px 18px', borderRadius: 13, fontFamily: 'inherit' }}>
+      <Icon name={done ? 'check' : 'share'} size={18} color={done ? 'var(--green)' : 'var(--text-2)'} />{done ? 'تم النسخ' : 'مشاركة'}
+    </button>
+  );
+}
+
+/* ---------- car card ---------- */
+function CarCard({ car, onOpen }) {
+  const t = CAT_TINT[car.cat];
+  return (
+    <div className="car-card" onClick={() => onOpen(car)} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 18, overflow: 'hidden', cursor: 'pointer' }}>
+      <div style={{ position: 'relative', height: 168 }}>
+        <img src={carPhoto(car)} alt={car.en} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <span style={{ position: 'absolute', top: 10, insetInlineStart: 10, padding: '4px 11px', borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: 'rgba(255,255,255,0.94)', color: t }}>{CATL[car.cat]}</span>
+        {!car.avail && <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ padding: '6px 16px', borderRadius: 999, background: 'var(--text)', color: '#fff', fontSize: 13, fontWeight: 700 }}>محجوزة حاليًا</span></div>}
+      </div>
+      <div style={{ padding: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+          <div>
+            <div style={{ fontSize: 16, fontWeight: 700 }}>{car.name}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>{car.en} · {car.year}</div>
+          </div>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 12.5, fontWeight: 700, color: 'var(--text-2)', whiteSpace: 'nowrap' }}><Icon name="star" size={13} color="#F59E0B" />{car.rating}</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '12px 0 14px', color: 'var(--text-3)' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5 }}><Icon name="users" size={15} color="var(--text-3)" />{car.seats}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5 }}><Icon name="gear" size={15} color="var(--text-3)" />أوتو</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5 }}><Icon name={car.fuel === 'كهرباء' ? 'zap' : 'fuel'} size={15} color="var(--text-3)" />{car.fuel}</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', paddingTop: 13, borderTop: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+            <span style={{ fontSize: 11, color: 'var(--text-3)' }}>من</span>
+            <span style={{ fontSize: 21, fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.01em' }}>{car.day}</span>
+            <span style={{ fontSize: 12, color: 'var(--text-3)', fontWeight: 600 }}>{AGENCY.cur}/يوم</span>
+          </div>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 700, color: 'var(--primary)' }}>التفاصيل<Icon name="arrow-left" size={16} color="var(--primary)" /></span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- car modal ---------- */
+function CarModal({ car, onClose }) {
+  useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = ''; }; }, []);
+  const specs = [
+    { icon: 'gear', l: 'ناقل الحركة', v: car.gear }, { icon: 'users', l: 'المقاعد', v: car.seats },
+    { icon: car.fuel === 'كهرباء' ? 'zap' : 'fuel', l: 'الوقود', v: car.fuel }, { icon: 'calendar', l: 'سنة الصنع', v: car.year },
+    { icon: 'gauge', l: 'المسافة', v: car.mile }, { icon: 'shield-check', l: 'التأمين', v: 'مشمول' },
+  ];
+  const reqs = ['العمر 21 سنة فأكثر', 'رخصة قيادة سارية', 'إثبات هوية', `تأمين مسترد ${car.deposit} ${AGENCY.cur} عند الاستلام`];
+  return (
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(16,22,30,0.55)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, animation: 'overlayIn .2s ease' }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 22, width: 'min(680px,100%)', maxHeight: '92vh', overflow: 'auto', animation: 'modalIn .26s cubic-bezier(.2,.8,.2,1)', boxShadow: 'var(--shadow-lg)' }}>
+        <div style={{ position: 'relative', height: 240 }}>
+          <img src={carPhoto(car)} alt={car.en} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <button onClick={onClose} style={{ position: 'absolute', top: 14, insetInlineEnd: 14, width: 38, height: 38, borderRadius: 999, border: 'none', background: 'rgba(255,255,255,0.92)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}><Icon name="x" size={20} color="var(--text)" /></button>
+          <span style={{ position: 'absolute', bottom: 14, insetInlineStart: 16, padding: '5px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, background: 'rgba(255,255,255,0.94)', color: CAT_TINT[car.cat] }}>{CATL[car.cat]}</span>
+        </div>
+        <div style={{ padding: 24 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+            <div>
+              <h2 style={{ fontSize: 23, fontWeight: 800, margin: 0 }}>{car.name} <span style={{ fontSize: 15, color: 'var(--text-3)', fontWeight: 600 }}>{car.year}</span></h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Stars value={car.rating} size={15} /><b style={{ fontSize: 13.5 }}>{car.rating}</b></span>
+                <span style={{ color: 'var(--border-strong)' }}>·</span>
+                <span style={{ fontSize: 13, color: 'var(--text-3)' }}>{car.trips} رحلة</span>
+              </div>
+            </div>
+            {car.avail
+              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 999, background: 'var(--green-tint)', color: 'var(--green)', fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap' }}><span style={{ width: 7, height: 7, borderRadius: 99, background: 'var(--green)' }} />متاحة الآن</span>
+              : <span style={{ padding: '6px 12px', borderRadius: 999, background: 'var(--bg)', color: 'var(--text-3)', fontSize: 12.5, fontWeight: 700 }}>محجوزة</span>}
+          </div>
+
+          <div style={{ fontSize: 13.5, fontWeight: 700, margin: '22px 0 10px' }}>المواصفات</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10 }}>
+            {specs.map((s, i) => (
+              <div key={i} style={{ background: 'var(--bg)', borderRadius: 12, padding: 13 }}>
+                <Icon name={s.icon} size={18} color="var(--text-3)" />
+                <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 7 }}>{s.l}</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>{s.v}</div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ fontSize: 13.5, fontWeight: 700, margin: '22px 0 10px' }}>المميّزات</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {car.feats.map(f => <span key={f} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 13px', borderRadius: 10, background: 'var(--bg)', fontSize: 13, fontWeight: 600, color: 'var(--text-2)' }}><Icon name={f === 'ac' ? 'snowflake' : 'check-circle'} size={14} color="var(--text-3)" />{FEAT_L[f]}</span>)}
+          </div>
+
+          <div style={{ fontSize: 13.5, fontWeight: 700, margin: '22px 0 10px' }}>متطلبات الإيجار</div>
+          <div style={{ background: 'var(--bg)', borderRadius: 12, padding: '4px 16px' }}>
+            {reqs.map((r, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 0', borderBottom: i < reqs.length - 1 ? '1px solid var(--border)' : 'none' }}><Icon name="check-circle" size={17} color="var(--green)" /><span style={{ fontSize: 13.5, color: 'var(--text-2)' }}>{r}</span></div>)}
+          </div>
+
+          {/* price + book */}
+          <div style={{ display: 'flex', gap: 16, marginTop: 22, flexWrap: 'wrap' }}>
+            <div style={{ flex: '1 1 140px' }}>
+              <div style={{ fontSize: 12, color: 'var(--text-3)' }}>يبدأ من</div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, marginTop: 3 }}>
+                <span style={{ fontSize: 28, fontWeight: 800 }}>{car.day}</span><span style={{ fontSize: 13, color: 'var(--text-3)', fontWeight: 600 }}>{AGENCY.cur}/يوم</span>
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>{car.week} {AGENCY.cur}/أسبوع</div>
+            </div>
+            <a href={car.avail ? waLink(`مرحبًا، أرغب بحجز ${car.name} ${car.year} من معرض النخبة.`) : undefined} target="_blank" rel="noopener" className="cta" style={{ flex: '2 1 220px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, textDecoration: 'none', background: car.avail ? '#25D366' : 'var(--bg)', color: car.avail ? '#06351A' : 'var(--text-3)', pointerEvents: car.avail ? 'auto' : 'none', fontWeight: 700, fontSize: 15.5, padding: '15px', borderRadius: 14 }}>
+              <Icon name="whatsapp" size={20} color={car.avail ? '#06351A' : 'var(--text-3)'} />{car.avail ? 'احجز عبر واتساب' : 'غير متاحة حاليًا'}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- fleet section ---------- */
+function Fleet({ onOpen }) {
+  const [cat, setCat] = useState('all');
+  const shown = CARS.filter(c => cat === 'all' || c.cat === cat);
+  return (
+    <div id="fleet" style={{ maxWidth: 1080, margin: '0 auto', padding: '44px 20px 0', scrollMarginTop: 60 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+        <h2 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>الأسطول</h2>
+        <span style={{ fontSize: 13.5, color: 'var(--text-3)' }}>{shown.length} سيارة متاحة للإيجار</span>
+      </div>
+      <div style={{ display: 'flex', gap: 9, marginTop: 18, overflowX: 'auto', paddingBottom: 4 }}>
+        {CATS.map(c => (
+          <button key={c.id} onClick={() => setCat(c.id)} className="chip" style={{ whiteSpace: 'nowrap', padding: '9px 16px', borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, border: cat === c.id ? '1px solid var(--primary)' : '1px solid var(--border-strong)', background: cat === c.id ? 'var(--primary)' : 'var(--surface)', color: cat === c.id ? '#fff' : 'var(--text-2)', transition: 'all .14s ease' }}>{c.l}</button>
+        ))}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 18, marginTop: 22 }}>
+        {shown.map(c => <CarCard key={c.id} car={c} onOpen={onOpen} />)}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- reviews ---------- */
+function ReviewsSection() {
+  return (
+    <div style={{ maxWidth: 1080, margin: '0 auto', padding: '48px 20px 0' }}>
+      <h2 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>آراء العملاء</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px,300px) 1fr', gap: 22, marginTop: 20, alignItems: 'start' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 18, padding: 24, textAlign: 'center' }}>
+          <div style={{ fontSize: 52, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em' }}>{AGENCY.rating.toFixed(1)}</div>
+          <div style={{ marginTop: 12 }}><Stars value={AGENCY.rating} size={20} /></div>
+          <div style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 10 }}>بناءً على {AGENCY.reviews} تقييم موثّق</div>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 16, padding: '7px 14px', borderRadius: 999, background: 'var(--green-tint)', color: 'var(--green)', fontSize: 12.5, fontWeight: 700 }}><Icon name="shield-check" size={15} color="var(--green)" />معرض موثّق على مشوار</div>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {REVIEWS.map((r, i) => (
+            <div key={i} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 18 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 999, background: r.tint, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 16 }}>{r.av}</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ fontSize: 14.5, fontWeight: 700 }}>{r.name}</span><Icon name="check-circle" size={13} color="var(--green)" /></div>
+                  <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>{r.car} · {r.when}</div>
+                </div>
+                <Stars value={r.rating} size={14} />
+              </div>
+              <p style={{ fontSize: 14, color: 'var(--text-2)', lineHeight: 1.65, margin: '12px 0 0' }}>{r.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- location ---------- */
+function LocationSection() {
+  return (
+    <div style={{ maxWidth: 1080, margin: '0 auto', padding: '48px 20px 0' }}>
+      <h2 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>الموقع وأوقات الدوام</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 18, marginTop: 20 }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 18, padding: 22 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}><div style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--primary-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="map-pin" size={19} color="var(--primary)" /></div><h3 style={{ fontSize: 15.5, fontWeight: 700, margin: 0 }}>العنوان</h3></div>
+          <p style={{ fontSize: 14, color: 'var(--text-2)', lineHeight: 1.7, margin: 0 }}>{AGENCY.address}</p>
+          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(AGENCY.address)}`} target="_blank" rel="noopener" className="cta" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 16, textDecoration: 'none', background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--border-strong)', fontWeight: 700, fontSize: 13.5, padding: '10px 16px', borderRadius: 11 }}><Icon name="navigation" size={16} color="var(--primary)" />الاتجاهات على الخريطة</a>
+        </div>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 18, padding: 22 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}><div style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--primary-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="clock" size={19} color="var(--primary)" /></div><h3 style={{ fontSize: 15.5, fontWeight: 700, margin: 0 }}>أوقات الدوام</h3></div>
+          {AGENCY.hours.map(([d, h], i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: i < AGENCY.hours.length - 1 ? '1px solid var(--border)' : 'none' }}>
+              <span style={{ fontSize: 14, color: 'var(--text-2)', fontWeight: 600 }}>{d}</span>
+              <span style={{ fontSize: 13.5, color: h === 'مغلق' ? 'var(--text-3)' : 'var(--text)', fontWeight: 700 }}>{h}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- footer ---------- */
+function Footer() {
+  return (
+    <div style={{ maxWidth: 1080, margin: '44px auto 0', padding: '0 20px' }}>
+      <div style={{ background: 'linear-gradient(135deg,#131722,#1F2430)', borderRadius: 22, padding: '32px 28px', textAlign: 'center', color: '#fff' }}>
+        <h3 style={{ fontSize: 21, fontWeight: 800, margin: 0 }}>جاهز لرحلتك القادمة؟</h3>
+        <p style={{ fontSize: 14.5, color: 'rgba(255,255,255,0.7)', margin: '10px auto 22px', maxWidth: 420, lineHeight: 1.6 }}>تواصل معنا الآن واحجز سيارتك خلال دقائق — رد سريع خلال {AGENCY.response}.</p>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <a href={waLink('مرحبًا، أرغب بحجز سيارة من معرض النخبة')} target="_blank" rel="noopener" className="cta" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none', background: '#25D366', color: '#06351A', fontWeight: 700, fontSize: 15, padding: '13px 24px', borderRadius: 13 }}><Icon name="whatsapp" size={19} color="#06351A" />تواصل عبر واتساب</a>
+          <a href={`tel:${AGENCY.phone}`} className="cta" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none', background: 'rgba(255,255,255,0.12)', color: '#fff', fontWeight: 700, fontSize: 15, padding: '13px 24px', borderRadius: 13 }}><Icon name="phone" size={18} color="#fff" />اتصال</a>
+        </div>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '28px 0 36px', color: 'var(--text-3)', fontSize: 13 }}>
+        <span>مدعوم من</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 700, color: 'var(--text-2)' }}><span style={{ width: 20, height: 20, borderRadius: 6, background: 'var(--primary)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13 }}>م</span>مشوار</span>
+        <span>· صفحة معرض موثّقة</span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- app ---------- */
+function App() {
+  const [car, setCar] = useState(null);
+  const [showHeader, setShowHeader] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowHeader(window.scrollY > 320);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+      <StickyHeader show={showHeader} />
+      <Hero />
+      <Fleet onOpen={setCar} />
+      <ReviewsSection />
+      <LocationSection />
+      <Footer />
+      {car && <CarModal car={car} onClose={() => setCar(null)} />}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
